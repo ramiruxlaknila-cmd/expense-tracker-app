@@ -1,24 +1,33 @@
 import React from "react";
-import { Dimensions, ScrollView, View } from "react-native";
-import { BarChart, PieChart } from "react-native-chart-kit";
+import {
+  Dimensions,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
+
+import { PieChart } from "react-native-chart-kit";
 
 import ScreenWrapper from "@/components/ScreenWrapper";
 import Typo from "@/components/Typo";
-import { colors } from "@/constants/theme1";
-import { useTransactions } from "@/contexts/transactions.Context";
+
+import { useWallet } from "@/contexts/wallet.Context";
+
+import {
+  colors,
+  radius,
+  spacingX,
+  spacingY,
+} from "@/constants/theme1";
 
 const screenWidth = Dimensions.get("window").width;
 
 const Statistics = () => {
-  const { transactions } = useTransactions();
+  const { wallet } = useWallet();
 
-  const income = transactions
-    .filter((t) => t.type === "income")
-    .reduce((sum, t) => sum + t.amount, 0);
-
-  const expense = transactions
-    .filter((t) => t.type === "expense")
-    .reduce((sum, t) => sum + t.amount, 0);
+  const income = Number(wallet?.income || 0);
+  const expenses = Number(wallet?.expenses || 0);
+  const balance = Number(wallet?.balance || 0);
 
   const pieData = [
     {
@@ -26,100 +35,119 @@ const Statistics = () => {
       amount: income,
       color: "#4ade80",
       legendFontColor: "#fff",
-      legendFontSize: 12,
+      legendFontSize: 14,
     },
     {
-      name: "Expense",
-      amount: expense,
+      name: "Expenses",
+      amount: expenses,
       color: "#f87171",
       legendFontColor: "#fff",
-      legendFontSize: 12,
+      legendFontSize: 14,
     },
   ];
 
-  const chartData = {
-    labels: ["Income", "Expense"],
-    datasets: [{ data: [income, expense] }],
-  };
-
   return (
     <ScreenWrapper>
-      <ScrollView style={{ padding: 20 }}>
+      <ScrollView contentContainerStyle={styles.container}>
 
-        <Typo size={26} fontWeight="800" color={colors.white}>
-          Statistics
-        </Typo>
+        {/* HEADER */}
+        <View style={styles.header}>
+          <Typo
+            size={30}
+            fontWeight="800"
+            color={colors.white}
+          >
+            Statistics
+          </Typo>
 
-        <Typo color={colors.textLighter}>
-          Your financial overview
-        </Typo>
+          <Typo
+            size={14}
+            color={colors.textLighter}
+          >
+            Financial overview
+          </Typo>
+        </View>
+
+        {/* BALANCE */}
+        <View style={styles.balanceCard}>
+          <Typo
+            size={15}
+            color={colors.textLighter}
+          >
+            Current Balance
+          </Typo>
+
+          <Typo
+            size={36}
+            fontWeight="800"
+            color={colors.white}
+          >
+            Rs. {balance}
+          </Typo>
+        </View>
+
+        {/* STATS */}
+        <View style={styles.statsRow}>
+          <View style={styles.incomeCard}>
+            <Typo
+              size={14}
+              color={colors.textLighter}
+            >
+              Income
+            </Typo>
+
+            <Typo
+              size={22}
+              fontWeight="800"
+              color={colors.green}
+            >
+              + Rs. {income}
+            </Typo>
+          </View>
+
+          <View style={styles.expenseCard}>
+            <Typo
+              size={14}
+              color={colors.textLighter}
+            >
+              Expenses
+            </Typo>
+
+            <Typo
+              size={22}
+              fontWeight="800"
+              color={colors.rose}
+            >
+              - Rs. {expenses}
+            </Typo>
+          </View>
+        </View>
 
         {/* PIE CHART */}
-        <View style={{ marginTop: 30 }}>
-          <Typo size={18} color={colors.white} fontWeight="700">
-            Income vs Expense
+        <View style={styles.chartContainer}>
+          <Typo
+            size={20}
+            fontWeight="700"
+            color={colors.white}
+          >
+            Income vs Expenses
           </Typo>
 
           <PieChart
             data={pieData}
             width={screenWidth - 40}
-            height={220}
-            accessor={"amount"}
-            backgroundColor={"transparent"}
-            paddingLeft={"15"}
-            chartConfig={{
-              color: () => "#fff",
-            }}
+            height={240}
+            accessor="amount"
+            backgroundColor="transparent"
+            paddingLeft="15"
             absolute
-          />
-        </View>
-
-        {/* BAR CHART */}
-        <View style={{ marginTop: 30 }}>
-          <Typo size={18} color={colors.white} fontWeight="700">
-            Overview
-          </Typo>
-
-          <BarChart
-            data={chartData}
-            width={screenWidth - 40}
-            height={220}
-            yAxisLabel="Rs "
-            yAxisSuffix=""   // ✅ FIX
             chartConfig={{
               backgroundGradientFrom: "#111",
               backgroundGradientTo: "#111",
-              decimalPlaces: 0,
-              color: () => "#4ade80",
-              labelColor: () => "#fff",
-            }}
-            style={{
-              borderRadius: 12,
-              marginTop: 10,
+              color: (opacity = 1) =>
+                `rgba(255,255,255,${opacity})`,
             }}
           />
-        </View>
-
-        {/* SUMMARY */}
-        <View style={{ marginTop: 30 }}>
-          <Typo size={18} color={colors.white} fontWeight="700">
-            Summary
-          </Typo>
-
-          <View
-            style={{
-              marginTop: 10,
-              padding: 15,
-              backgroundColor: colors.neutral800,
-              borderRadius: 12,
-            }}
-          >
-            <Typo color={colors.green}>Income: Rs {income}</Typo>
-            <Typo color={colors.rose}>Expense: Rs {expense}</Typo>
-            <Typo color={colors.white}>
-              Net: Rs {income - expense}
-            </Typo>
-          </View>
         </View>
 
       </ScrollView>
@@ -128,3 +156,52 @@ const Statistics = () => {
 };
 
 export default Statistics;
+
+const styles = StyleSheet.create({
+  container: {
+    padding: spacingX._20,
+    paddingBottom: spacingY._50,
+    gap: spacingY._25,
+    backgroundColor: colors.neutral900,
+  },
+
+  header: {
+    gap: 4,
+  },
+
+  balanceCard: {
+    backgroundColor: colors.neutral800,
+    padding: spacingX._20,
+    borderRadius: radius._20,
+    gap: spacingY._10,
+  },
+
+  statsRow: {
+    flexDirection: "row",
+    gap: 12,
+  },
+
+  incomeCard: {
+    flex: 1,
+    backgroundColor: colors.neutral800,
+    padding: spacingX._20,
+    borderRadius: radius._20,
+    gap: 8,
+  },
+
+  expenseCard: {
+    flex: 1,
+    backgroundColor: colors.neutral800,
+    padding: spacingX._20,
+    borderRadius: radius._20,
+    gap: 8,
+  },
+
+  chartContainer: {
+    backgroundColor: colors.neutral800,
+    borderRadius: radius._20,
+    paddingVertical: 20,
+    alignItems: "center",
+    gap: 20,
+  },
+});

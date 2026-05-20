@@ -1,9 +1,9 @@
 import { firestore } from "@/config/firebase";
 import {
-    doc,
-    getDoc,
-    setDoc,
-    updateDoc,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
 } from "firebase/firestore";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useAuth } from "./auth.Context";
@@ -38,37 +38,30 @@ export const WalletProvider = ({
   const { user } = useAuth();
   const [wallet, setWallet] = useState<Wallet | null>(null);
 
-  /* ================= LOAD WALLET ================= */
   useEffect(() => {
-    const loadWallet = async () => {
+    const load = async () => {
       if (!user?.uid) return;
 
-      try {
-        const ref = doc(firestore, "wallets", user.uid);
-        const snap = await getDoc(ref);
+      const ref = doc(firestore, "wallets", user.uid);
+      const snap = await getDoc(ref);
 
-        if (snap.exists()) {
-          setWallet(snap.data() as Wallet);
-        } else {
-          // 🟢 CREATE WALLET IF NOT EXISTS
-          const newWallet: Wallet = {
-            balance: 0,
-            income: 0,
-            expenses: 0,
-          };
+      if (!snap.exists()) {
+        const newWallet = {
+          balance: 0,
+          income: 0,
+          expenses: 0,
+        };
 
-          await setDoc(ref, newWallet);
-          setWallet(newWallet);
-        }
-      } catch (error) {
-        console.log("Wallet load error:", error);
+        await setDoc(ref, newWallet);
+        setWallet(newWallet);
+      } else {
+        setWallet(snap.data() as Wallet);
       }
     };
 
-    loadWallet();
+    load();
   }, [user]);
 
-  /* ================= UPDATE WALLET ================= */
   const updateWallet = async (
     amount: number,
     type: "income" | "expense"
@@ -100,23 +93,14 @@ export const WalletProvider = ({
   };
 
   return (
-    <WalletContext.Provider
-      value={{
-        wallet,
-        updateWallet,
-      }}
-    >
+    <WalletContext.Provider value={{ wallet, updateWallet }}>
       {children}
     </WalletContext.Provider>
   );
 };
 
-/* ================= HOOK ================= */
-
 export const useWallet = () => {
   const context = useContext(WalletContext);
-  if (!context) {
-    throw new Error("useWallet must be used inside WalletProvider");
-  }
+  if (!context) throw new Error("useWallet must be used inside provider");
   return context;
 };

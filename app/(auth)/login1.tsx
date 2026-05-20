@@ -9,7 +9,7 @@ import { verticalScale } from "@/utils/styling";
 import { useRouter } from "expo-router";
 import * as Icons from "phosphor-react-native";
 import React, { useState } from "react";
-import { Alert, Pressable, StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 
 const Login1 = () => {
   const [email, setEmail] = useState("");
@@ -98,15 +98,8 @@ const Login1 = () => {
       </View>
 
       {/* FOOTER */}
-      <View style={styles.footer}>
-        <Typo size={15}>Don't have an account?</Typo>
+      {/* FOOTER */}
 
-        <Pressable onPress={() => router.push("/(auth)/register")}>
-          <Typo size={15} fontWeight={"700"} color={colors.primary}>
-            Sign up
-          </Typo>
-        </Pressable>
-      </View>
     </ScreenWrapper>
   );
 };

@@ -65,12 +65,10 @@ const Welcome = () => {
           {/* DESCRIPTION */}
           <View style={styles.descContainer}>
             <Typo size={15} color={colors.textLight} style={styles.centerText}>
-              Manage your money smarter, track expenses,
+             Finances mist be arranged to set a better lifestyle in future
             </Typo>
 
-            <Typo size={15} color={colors.textLight} style={styles.centerText}>
-              and build a better financial future.
-            </Typo>
+           
           </View>
 
           {/* BUTTON */}
@@ -133,6 +131,7 @@ const styles = StyleSheet.create({
   descContainer: {
     alignItems: "center",
     gap: 4,
+    marginTop:20
   },
 
   centerText: {

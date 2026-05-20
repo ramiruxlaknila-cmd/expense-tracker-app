@@ -12,10 +12,9 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   StyleSheet,
   TouchableWithoutFeedback,
-  View,
+  View
 } from "react-native";
 
 import { EnvelopeSimple, Lock, User } from "phosphor-react-native";
@@ -116,17 +115,7 @@ const Register = () => {
               </Button>
             </View>
 
-            {/* FOOTER (FIXED - NO JUMPING) */}
-            <View style={styles.footer}>
-              <Typo size={15}>Already have an account?</Typo>
-
-              <Pressable onPress={() => router.navigate("/(auth)/login1")}>
-                <Typo size={15} fontWeight={"700"} color={colors.primary}>
-                  Login
-                </Typo>
-              </Pressable>
-            </View>
-
+            
           </View>
         </TouchableWithoutFeedback>
       </KeyboardAvoidingView>

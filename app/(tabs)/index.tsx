@@ -58,7 +58,7 @@ const Home = () => {
         {/* BALANCE CARD */}
         <View style={styles.card}>
           <Typo size={14} color={colors.textLighter}>
-            Total Balance
+           Total Balance
           </Typo>
 
           <Typo size={34} fontWeight="800" color={colors.white}>
